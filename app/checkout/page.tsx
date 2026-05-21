@@ -78,7 +78,7 @@ function CheckoutForm() {
         quantity: String(payload.quantity),
         totalPrice: String(payload.totalPrice)
       });
-      router.push(`/thank-you?${thankYouParams.toString()}`);
+      window.location.href = `/thank-you?${thankYouParams.toString()}`;
     } catch {
       setServerError("Order submission failed. Please check your connection and try again.");
     } finally {
