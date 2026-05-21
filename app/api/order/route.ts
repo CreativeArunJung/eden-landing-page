@@ -18,11 +18,23 @@ function createOrderId() {
   return `EQ6-${stamp}-${random}`;
 }
 
+function getAllowedOrigins(request: Request) {
+  const host = request.headers.get("host");
+  return new Set(
+    [
+      process.env.FRONTEND_URL,
+      process.env.NEXT_PUBLIC_SITE_URL,
+      host ? `https://${host}` : "",
+      host ? `http://${host}` : ""
+    ].filter(Boolean)
+  );
+}
+
 export async function POST(request: Request) {
   try {
     const origin = request.headers.get("origin");
-    const frontendUrl = process.env.FRONTEND_URL;
-    if (frontendUrl && origin && origin !== frontendUrl) {
+    const allowedOrigins = getAllowedOrigins(request);
+    if (origin && allowedOrigins.size > 0 && !allowedOrigins.has(origin)) {
       return NextResponse.json({ success: false, message: "Request origin is not allowed." }, { status: 403 });
     }
 
